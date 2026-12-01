@@ -9,6 +9,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { execFile } = require("child_process");
 const { Connection, Keypair, PublicKey, LAMPORTS_PER_SOL } = require("@solana/web3.js");
 const { AnchorProvider, Wallet } = require("@anchor-lang/core");
 const { getAssociatedTokenAddressSync } = require("@solana/spl-token");
@@ -25,6 +26,49 @@ const LOG_FILE = path.join(__dirname, "..", "TEST-LOG.md");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const stamp = () => new Date().toISOString();
 const log = (...a) => console.log(`[${stamp()}]`, ...a);
+
+// Faucet via curl, NOT Node fetch: this VM's egress proxy stalls Node
+// undici (HeadersTimeoutError) while curl reads the proxy env fresh per
+// call and works. Retries 3x; the Vercel faucet handler itself can be
+// slow (cold start + on-chain tx), so each attempt gets 120 s.
+function curlJson(url, payload, timeoutSecs = 120) {
+  return new Promise((resolve, reject) => {
+    execFile(
+      "curl",
+      ["-sS", "-m", String(timeoutSecs), "-X", "POST", url,
+       "-H", "content-type: application/json", "-d", JSON.stringify(payload)],
+      { timeout: (timeoutSecs + 10) * 1000, maxBuffer: 1024 * 1024 },
+      (err, stdout, stderr) => {
+        if (err) return reject(new Error(`curl failed: ${stderr.trim() || err.message}`));
+        try {
+          resolve(JSON.parse(stdout));
+        } catch {
+          reject(new Error(`faucet returned non-JSON: ${stdout.slice(0, 200)}`));
+        }
+      },
+    );
+  });
+}
+
+async function claimFaucet(pubkey) {
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      log(`claiming 1,000 mUSDC from the faucet (curl, attempt ${attempt}/3)…`);
+      const body = await curlJson(`${APP}/api/faucet`, { wallet: pubkey.toBase58() });
+      if (body.error) throw new Error(`faucet ${body.error}`);
+      return body;
+    } catch (e) {
+      lastErr = e;
+      log(`faucet attempt ${attempt} failed: ${e.message}`);
+      if (attempt < 3) await sleep(5000);
+    }
+  }
+  throw new Error(
+    `Vercel faucet unreachable after 3 curl attempts: ${lastErr.message}. ` +
+    `Fallback: SOL from https://faucet.solana.com (browser), then retry the mUSDC faucet separately.`,
+  );
+}
 
 function loadWallet() {
   if (fs.existsSync(WALLET_FILE)) {
@@ -47,23 +91,26 @@ async function usdcBalance(conn, owner) {
 
 async function ensureFunds(conn, pubkey) {
   if ((await usdcBalance(conn, pubkey)) < 60) {
-    log("claiming 1,000 mUSDC from the faucet…");
-    const res = await fetch(`${APP}/api/faucet`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ wallet: pubkey.toBase58() }),
-    });
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(`faucet ${res.status}: ${body.error || JSON.stringify(body)}`);
+    const body = await claimFaucet(pubkey);
     log(`faucet ok: ${body.amount} mUSDC, ${body.sol ?? 0} SOL, tx ${body.signature}`);
     await conn.confirmTransaction(body.signature, "confirmed");
   }
   const sol = await conn.getBalance(pubkey);
   if (sol < 0.05 * LAMPORTS_PER_SOL) {
+    // NOTE (27 Nov 2026): api.devnet.solana.com requestAirdrop returns 410
+    // "The RPC faucet is closed on this cluster" — SOL must come from the
+    // Vercel faucet's `sol` field or https://faucet.solana.com (browser).
     log("requesting devnet SOL airdrop…");
-    const sig = await conn.requestAirdrop(pubkey, 1 * LAMPORTS_PER_SOL);
-    await conn.confirmTransaction(sig, "confirmed");
-    log(`airdrop ok: ${sig}`);
+    try {
+      const sig = await conn.requestAirdrop(pubkey, 1 * LAMPORTS_PER_SOL);
+      await conn.confirmTransaction(sig, "confirmed");
+      log(`airdrop ok: ${sig}`);
+    } catch (e) {
+      throw new Error(
+        `SOL airdrop failed (${e.message}). Get SOL at https://faucet.solana.com ` +
+        `or via the Vercel faucet, then re-run.`,
+      );
+    }
   }
 }
 

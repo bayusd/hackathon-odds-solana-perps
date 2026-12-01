@@ -23,7 +23,7 @@ export const TEMPLATES: MarketTemplate[] = [
   {
     id: "submissions-100",
     title: "100+ submissions?",
-    question: "Will the Solana Perps & Prediction Markets hackathon receive 100+ submissions?",
+    question: "Will this hackathon get 100+ submissions?",
     initialPriceBps: 5000,
     depositUsdc: 50,
     durationSecs: 4 * 86400,
@@ -34,7 +34,7 @@ export const TEMPLATES: MarketTemplate[] = [
   {
     id: "prediction-first",
     title: "A prediction-market entry wins 1st?",
-    question: "Will a prediction-market entry take 1st place in the main track?",
+    question: "Will a prediction entry win 1st place?",
     initialPriceBps: 5000,
     depositUsdc: 50,
     durationSecs: 4 * 86400,
@@ -45,7 +45,7 @@ export const TEMPLATES: MarketTemplate[] = [
   {
     id: "pmamm-bounty-winner",
     title: "pm-AMM bounty gets a winner?",
-    question: "Will the pm-AMM $1,000 bounty (PREDICT Spark) have a winner?",
+    question: "Will the pm-AMM bounty get a winner?",
     initialPriceBps: 6500,
     depositUsdc: 50,
     durationSecs: 4 * 86400,
@@ -56,7 +56,7 @@ export const TEMPLATES: MarketTemplate[] = [
   {
     id: "sol-above-200",
     title: "SOL above $200 on 5 Dec?",
-    question: "Will SOL close above $200 on 5 Dec 2026?",
+    question: "Will SOL close above $200 on 5 Dec?",
     initialPriceBps: 5000,
     depositUsdc: 50,
     durationSecs: 4 * 86400,
@@ -67,7 +67,7 @@ export const TEMPLATES: MarketTemplate[] = [
   {
     id: "submissions-500",
     title: "500+ submissions?",
-    question: "Will the hackathon receive 500+ submissions?",
+    question: "Will this hackathon get 500+ submissions?",
     initialPriceBps: 3000,
     depositUsdc: 50,
     durationSecs: 4 * 86400,

@@ -117,31 +117,53 @@ export interface MarketView {
   resolved: boolean;
   winningSide: number; // 0 unresolved, 1 YES, 2 NO
   yesPrice: number; // 0..1
-  reserveYes: number;
+  reserveYes: number; // raw units (i80f48 → number)
   reserveNo: number;
+  lEff: number; // effective liquidity now: L0 * sqrt(seconds remaining)
   ended: boolean;
+}
+
+/** Anchor may decode fixed-byte names as arrays — coerce robustly. */
+function coerceName(raw: unknown): string {
+  if (typeof raw === "string") return raw.replace(/\0+$/g, "").trim() || "(unnamed market)";
+  if (Array.isArray(raw) || raw instanceof Uint8Array) {
+    const bytes = Uint8Array.from(raw as any);
+    const end = bytes.indexOf(0);
+    const slice = end >= 0 ? bytes.subarray(0, end) : bytes;
+    return new TextDecoder().decode(slice).trim() || "(unnamed market)";
+  }
+  if (raw == null) return "(unnamed market)";
+  return String(raw);
+}
+
+function toNum(v: any): number {
+  if (v == null) return 0;
+  if (typeof v === "number") return v;
+  if (typeof v.toNumber === "function") return v.toNumber();
+  return Number(v) || 0;
 }
 
 /** Live YES price + reserves, the way the reference app computes them. */
 export function marketView(m: any): MarketView {
   const now = Math.floor(Date.now() / 1000);
-  const endTs = m.endTs.toNumber();
+  const endTs = toNum(m.endTs);
   const lZero = i80f48ToNumber(m.lZero);
   const lEff = lZero * Math.sqrt(Math.max(endTs - now, 1));
   const x = i80f48ToNumber(m.reserveYes);
   const y = i80f48ToNumber(m.reserveNo);
-  const winningSide = m.winningSide ?? 0;
+  const winningSide = toNum(m.winningSide);
   return {
     pda: m.publicKey?.toBase58?.() ?? "",
     marketId: String(m.marketId ?? ""),
-    name: m.name ?? "",
-    authority: m.authority?.toBase58?.() ?? "",
+    name: coerceName(m.name),
+    authority: m.authority?.toBase58?.() ?? String(m.authority ?? ""),
     endTs,
     resolved: winningSide !== 0,
     winningSide,
     yesPrice: priceFromReserves(x, y, lEff),
     reserveYes: x,
     reserveNo: y,
+    lEff,
     ended: now >= endTs,
   };
 }
@@ -149,14 +171,19 @@ export function marketView(m: any): MarketView {
 /** All current-layout markets on devnet (dataSize 443 skips old-layout accounts). */
 export async function listMarkets(client: PmAmmClient): Promise<MarketView[]> {
   const all = await client.fetchAllMarkets(443);
-  return all
-    .map((entry: any) => {
+  const views: MarketView[] = [];
+  for (const entry of all as any[]) {
+    try {
       const view = marketView(entry.account ?? entry);
       // fetchAllMarkets returns { publicKey, account } — keep the PDA.
       view.pda = entry.publicKey?.toBase58?.() ?? view.pda;
-      return view;
-    })
-    .sort((a: MarketView, b: MarketView) => b.endTs - a.endTs);
+      if (!view.pda || !Number.isFinite(view.yesPrice)) continue;
+      views.push(view);
+    } catch {
+      /* skip undecodable accounts — one bad market must not kill the board */
+    }
+  }
+  return views.sort((a, b) => b.endTs - a.endTs);
 }
 
 export async function quoteBuyLive(

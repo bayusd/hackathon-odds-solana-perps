@@ -54,6 +54,11 @@ export class BurnerWallet {
     return this.state.keypair?.publicKey ?? null;
   }
 
+  /** Real on-chain sends need SOL for fees (~0.005 SOL per tx is plenty). */
+  get canTradeOnChain(): boolean {
+    return this.state.status === "ready" && this.state.sol >= 0.02;
+  }
+
   /** "Try instantly": create burner + fund it. Idempotent — reuses the stored keypair. */
   async init(): Promise<BurnerState> {
     if (this.state.status === "ready") return this.state;
@@ -78,8 +83,9 @@ export class BurnerWallet {
         const f = await claimFaucet(kp.publicKey);
         if (!f.ok) {
           // Faucet is 1 claim / wallet / hour — a 429 here usually means "wait".
-          // If we already have enough to trade, proceed anyway.
-          if (usdc < 5 || sol < 0.02) {
+          // If we already have mUSDC, proceed: paper mode covers trading
+          // until SOL is available (see paper.ts header for why).
+          if (usdc < 5) {
             throw new Error(`Faucet failed: ${f.error}`);
           }
         } else {
@@ -90,6 +96,9 @@ export class BurnerWallet {
           this.state.usdc = await usdcBalance(conn, kp.publicKey);
         }
       }
+      // NOTE: SOL may legitimately be 0 — the faucet's SOL reserve is
+      // currently empty. The burner is still "ready": reads + paper mode
+      // work, and on-chain trading unlocks automatically once SOL lands.
       this.state.status = "ready";
     } catch (e: any) {
       this.state.status = "error";
