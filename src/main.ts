@@ -184,7 +184,7 @@ function paperCard(m: PaperMarket): string {
       ${priceBarPct(paperPriceOf(m) * 100)}
       <div class="card-meta">
         <span>${m.resolved ? `✅ Resolved ${m.winningSide === 1 ? "YES" : "NO"}${m.claimed ? " · claimed" : ""}` : ended ? "⏱ Ended — ready to resolve" : `⏳ ${countdown(m.endTs)} left`}</span>
-        <span>vol ${m.volumeUsdc.toFixed(0)} · ${m.trades} trades</span>
+        <span>${m.trades === 0 ? "Be the first to trade →" : `vol ${m.volumeUsdc.toFixed(0)} · ${m.trades} trades`}</span>
       </div>
       ${pos.yes > 0 || pos.no > 0 ? `<div class="card-meta"><span>📄 Your position: ${pos.yes.toFixed(2)} YES · ${pos.no.toFixed(2)} NO</span></div>` : ""}
     </a>`;
@@ -202,7 +202,7 @@ function viewList(): string {
     <p class="lede">Trade YES/NO on verifiable outcomes of the Solana Perps &amp; Prediction Markets hackathon —
     powered by the <b>pm-AMM</b> on Solana devnet. Create your own market in one click and earn
     <b>50% of the 2% swap fee</b> as its creator. Resolution cites public evidence on every market.</p>
-    ${marketsError ? `<p class="error">Could not load on-chain markets: ${esc(marketsError)}</p>` : ""}
+    ${marketsError ? `<div class="banner banner-warn">🔄 <b>Live devnet board is reconnecting</b> — the public devnet RPC did not answer just now (it is rate-limited and refreshes every 15s). The paper markets below are fully playable meanwhile, priced with the official pm-AMM math.</div>` : ""}
     <h2>Featured hackathon markets — paper demo (${papers.length})</h2>
     <p class="muted">Local demo markets priced with the official pm-AMM math. Full loop works now: trade → resolve → claim. <a href="#/create">Create your own →</a></p>
     <div class="grid">${papers.map(paperCard).join("") || "<p>No paper markets yet.</p>"}</div>
@@ -210,7 +210,7 @@ function viewList(): string {
     <h2>Live pm-AMM markets on devnet (${live.length})</h2>
     <p class="muted">Real pools read live from devnet (program <code>GV1F…TwN16y</code>). Showing ${shown.length} of ${rest.length}${q ? ` matching “${esc(listQuery)}”` : ""} — search to narrow down.</p>
     <p><input id="market-search" type="search" placeholder="Search markets…" value="${esc(listQuery)}" class="search" /></p>
-    <div class="grid">${shown.map(chainCard).join("") || "<p>No markets match.</p>"}</div>
+    <div class="grid">${shown.map(chainCard).join("") || (marketsError ? "<p class=\"muted\">Waiting for the next devnet refresh…</p>" : "<p>No markets match.</p>")}</div>
     <p class="muted">Devnet only — test money, no real value. On-chain markets refresh every 15s (public devnet RPC is rate-limited).</p>
   </section>`;
 }
