@@ -47,3 +47,6 @@ Run with: `npm run test:e2e`
 - "Demo: will this demo market resolve YES?" — market `2ovjjfvxcqBZQJY668NJr3LR2YBQVsSwYZPvVKiFUpkM` (id `182172533467620`), CREATE tx `3BGVRSAuJKp1a14hDtL4KrDziNo7ejueLa3JXxJEuT5i1eCP6skerJSkjYLZrJNJa5oARhFz2E4UZGsg3DAhyEQT`, SWAP (buy YES 5 mUSDC) tx `3y4Cqq8gGc51dJkYQSmvqf3ipaDGED5aue3qq4dorbdZL73Lh95zbG7Bh8uHa4vsQfVCSxwkW7PwVUEjV15NDs2Q`; resolve + claim appended below after expiry (20:40:24 UTC).
 - "Will 100+ submissions be filed?" — market `6YxGb4rpaedYEHvxznNFz1tKKpSQxPBUXE8o2HK4oioy` (id `33769914526319`), CREATE tx `2vRbXKMPYxnpAxh8T2Yb3rNb1Cik8p6yxVUvUG6DmFdf6LhJCrQPxNPFUBgt5XYYv2eywKy6XKFVMWng6A13kmKi`, live until 2026-12-18 (through judging).
 - Only 2 of the 4 planned seed markets were created: 0.0722 SOL remained after the e2e run and each createMarket locks ~0.0278 SOL of rent.
+- Demo RESOLVE tx (YES, winningSide=1): `3qkAcoVtumBRWYy9cCQTLhgkiiq2pj5KWsF7LJ5yS2AyRoQArXqFTi3fU2rG9gH1pvay8T4aFyhywvr4vfXfKLsM`
+- Demo CLAIM tx: `39bjPCg9aAmT9bxGLLUgXi39WwYUnFyMKgLorm2dpEPxRuXmJgNs7rxDLBePxHMKuL258YdvGZjQ32MnFgiHP8he` — mUSDC 10849.262228 → 10858.76513 (+9.502902)
+- Submission e675221c-be0f-4c13-be55-fbd9e8d55baf edited with the e2e + seed proof at 20:30:08 UTC and 20:42:08 UTC (readback verified, before the 21:00 UTC deadline).
