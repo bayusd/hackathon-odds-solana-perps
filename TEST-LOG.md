@@ -30,3 +30,20 @@ Run with: `npm run test:e2e`
 - `npm run build` re-run after the patch: PASS (tsc + vite, 253 modules, built in 8.51 s).
 - No market created, no tx signatures this run. `npm run seed:demo` NOT run — wallet unfunded.
 - Next step: (1) approve + retry the Vercel faucet POST (curl, longer timeout), or (2) browser task: claim SOL at faucet.solana.com for the wallet, then retry the mUSDC faucet separately. E2E cannot proceed without mUSDC — it is the only source.
+
+## Run 2026-12-08T20:21:47Z — PASS (resumed after WS confirm failure)
+
+- Wallet: `66MBie5iDkPNdLzKCn6dMhK6EFHqLDaRWVcHDdcf4qEF` (0.1 SOL via Jumpbit devnet faucet, tx `4oexETUhGaKcobU6TMq2XjbgB8iYKVGxK434PioFnH4utWfbeckv8p44auHSRu8qDmJbLKjF5xHPQqNtDuEpY76X`; pm-AMM faucet deployment was 402 DEPLOYMENT_DISABLED, reserve authority held 11.50324997 SOL)
+- Market: `AA5TsT5SSxsnWNgNtHda7dJowtHDq9fhLkbdvXortRzS` (id `104382393544594`) — "Hackathon Odds E2E 2026-12-08T20:21"
+- Market URL: https://pm-amm-devnet.vercel.app/market/104382393544594
+- CREATE tx: `JTxWyk6iepKpKjeZSuVvJMWLAXUdeMGimqNgec18Gv3CxKZKvTBpYPUrTUEFF759GS651b8hR2KPDE3AQSEsDpj` (finalized, slot 530941276; first attempt at durationSecs=300 failed simulation with InvalidDuration — on-chain requires end_ts > now + 300 strictly, fixed to 360; the 360 s create landed but WS confirmation died through the VM proxy, resumed via `scripts/e2e-resume.cjs` with HTTP polling confirmation)
+- SWAP tx (buy YES 5 mUSDC, minOut 1): `WzASQaQGkv7MYfu9H7GfR5qJQiJpnJ17RPLjer1LvJgNq3qU1W45y7bZvgxUcNtgyTKyRsdUXFGLw5qSWayASdJ` — YES held after: 9.162228
+- RESOLVE tx (YES, winningSide=1): `2qrKqV1oLZmZDNRn2cZz16hk4kfshDBDjjji6z6zEng1cYjoP1KEVaA21CXSQxcGyp26JCPFMBXm5iWVHadowjqk`
+- CLAIM tx: `4Qj717HDJdDCKpL5njGLUvA2LJVMUDC3eCi2GwDrCnMnoE922HV3iDSYubQkFNWZeYiwUuw3EY54fY8D17nAHtUB` — mUSDC 10945.05 → 10954.212228 (+9.16222800000105)
+- Result: **PASS** — full cycle create → swap → resolve → claim works on devnet.
+
+## Seed 2026-12-08T20:30:50Z — demo markets
+
+- "Demo: will this demo market resolve YES?" — market `2ovjjfvxcqBZQJY668NJr3LR2YBQVsSwYZPvVKiFUpkM` (id `182172533467620`), CREATE tx `3BGVRSAuJKp1a14hDtL4KrDziNo7ejueLa3JXxJEuT5i1eCP6skerJSkjYLZrJNJa5oARhFz2E4UZGsg3DAhyEQT`, SWAP (buy YES 5 mUSDC) tx `3y4Cqq8gGc51dJkYQSmvqf3ipaDGED5aue3qq4dorbdZL73Lh95zbG7Bh8uHa4vsQfVCSxwkW7PwVUEjV15NDs2Q`; resolve + claim appended below after expiry (20:40:24 UTC).
+- "Will 100+ submissions be filed?" — market `6YxGb4rpaedYEHvxznNFz1tKKpSQxPBUXE8o2HK4oioy` (id `33769914526319`), CREATE tx `2vRbXKMPYxnpAxh8T2Yb3rNb1Cik8p6yxVUvUG6DmFdf6LhJCrQPxNPFUBgt5XYYv2eywKy6XKFVMWng6A13kmKi`, live until 2026-12-18 (through judging).
+- Only 2 of the 4 planned seed markets were created: 0.0722 SOL remained after the e2e run and each createMarket locks ~0.0278 SOL of rent.

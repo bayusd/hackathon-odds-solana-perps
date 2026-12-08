@@ -1,0 +1,13 @@
+{
+  "marketPda": "AA5TsT5SSxsnWNgNtHda7dJowtHDq9fhLkbdvXortRzS",
+  "marketId": "104382393544594",
+  "createTx": "JTxWyk6iepKpKjeZSuVvJMWLAXUdeMGimqNgec18Gv3CxKZKvTBpYPUrTUEFF759GS651b8hR2KPDE3AQSEsDpj",
+  "swapTx": "WzASQaQGkv7MYfu9H7GfR5qJQiJpnJ17RPLjer1LvJgNq3qU1W45y7bZvgxUcNtgyTKyRsdUXFGLw5qSWayASdJ",
+  "resolveTx": "2qrKqV1oLZmZDNRn2cZz16hk4kfshDBDjjji6z6zEng1cYjoP1KEVaA21CXSQxcGyp26JCPFMBXm5iWVHadowjqk",
+  "claimTx": "4Qj717HDJdDCKpL5njGLUvA2LJVMUDC3eCi2GwDrCnMnoE922HV3iDSYubQkFNWZeYiwUuw3EY54fY8D17nAHtUB",
+  "runAt": "2026-12-08T20:26:43.382Z",
+  "finishedAt": "2026-12-08T20:29:06.043Z",
+  "yesHeld": "9.162228",
+  "usdcBefore": 10945.05,
+  "usdcAfter": 10954.212228
+}

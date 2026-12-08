@@ -1,1 +1,23 @@
-{"markets":[],"seededAt":null}
+{
+  "seededAt": "2026-12-08T20:30:50.881Z",
+  "markets": [
+    {
+      "pda": "2ovjjfvxcqBZQJY668NJr3LR2YBQVsSwYZPvVKiFUpkM",
+      "marketId": "182172533467620",
+      "name": "Demo: will this demo market resolve YES?",
+      "note": "Pre-seeded for the judge flow: seeded 8 Dec 2026, resolved YES by the creator ~10 min later with winnings claimed — a completed resolve → claim loop on devnet.",
+      "endTs": 1796762424,
+      "createTx": "3BGVRSAuJKp1a14hDtL4KrDziNo7ejueLa3JXxJEuT5i1eCP6skerJSkjYLZrJNJa5oARhFz2E4UZGsg3DAhyEQT",
+      "url": "https://pm-amm-devnet.vercel.app/market/182172533467620"
+    },
+    {
+      "pda": "6YxGb4rpaedYEHvxznNFz1tKKpSQxPBUXE8o2HK4oioy",
+      "marketId": "33769914526319",
+      "name": "Will 100+ submissions be filed?",
+      "note": "Featured market — buy YES/NO with the burner wallet. Resolves on the official submissions count.",
+      "endTs": 1797625843,
+      "createTx": "2vRbXKMPYxnpAxh8T2Yb3rNb1Cik8p6yxVUvUG6DmFdf6LhJCrQPxNPFUBgt5XYYv2eywKy6XKFVMWng6A13kmKi",
+      "url": "https://pm-amm-devnet.vercel.app/market/33769914526319"
+    }
+  ]
+}

@@ -142,11 +142,12 @@ async function main() {
   const provider = new AnchorProvider(conn, new Wallet(kp), { commitment: "confirmed" });
   const client = PmAmmClient.fromProvider(provider, PROGRAM_ID, USDC_MINT);
 
-  // 1. CREATE — minimum on-chain duration is 300 s.
+  // 1. CREATE — on-chain requires end_ts > now + 300 s (strict), so 300
+  // exactly fails simulation; 360 gives clock margin (verified 8 Dec 2026).
   const name = `Hackathon Odds E2E ${new Date().toISOString().slice(0, 16)}`;
   const created = await client.send.createMarket({
     name,
-    durationSecs: 300,
+    durationSecs: 360,
     initialPriceBps: 5000,
     depositUsdc: 50,
   });
