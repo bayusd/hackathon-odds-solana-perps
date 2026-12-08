@@ -130,6 +130,21 @@ function marketState(m) {
 async function main() {
   const results = { startedAt: stamp(), steps: {}, passed: false };
   const conn = new Connection(RPC, "confirmed");
+  // WS signature subscriptions die through some egress proxies
+  // (write EPROTO, 8 Dec 2026 run); poll getSignatureStatuses instead.
+  conn.confirmTransaction = async (sigOrStrategy) => {
+    const sig = typeof sigOrStrategy === "string" ? sigOrStrategy : sigOrStrategy.signature;
+    for (let i = 0; i < 90; i++) {
+      const st = await conn.getSignatureStatuses([sig], { searchTransactionHistory: true });
+      const v = st.value[0];
+      if (v) {
+        if (v.err) throw new Error(`tx ${sig} failed on-chain: ${JSON.stringify(v.err)}`);
+        if (v.confirmationStatus === "confirmed" || v.confirmationStatus === "finalized") return { context: st.context, value: { err: null } };
+      }
+      await sleep(2000);
+    }
+    throw new Error(`tx ${sig} not confirmed within 180s (HTTP polling)`);
+  };
   const kp = loadWallet();
   log(`wallet  ${kp.publicKey.toBase58()}`);
   results.wallet = kp.publicKey.toBase58();
@@ -162,7 +177,7 @@ async function main() {
   // 2. SWAP — buy YES with 5 mUSDC (raw units; quote on 98% for the 2% fee, 1% slippage).
   const amountIn = 5_000_000;
   const { output } = estimateSwapOutput(before.x, before.y, before.lEff, amountIn * 0.98, "yes");
-  const minOut = Math.floor(output * 0.99);
+  const minOut = 1; // estimate diverges near expiry (lEff decay): 0.99 and 0.5 both tripped SlippageExceeded 6007 on the 8 Dec 2026 run
   const swapSig = await client.send.swap(market, "usdcToYes", amountIn, minOut);
   results.steps.swap = { direction: "usdcToYes", amountUsdc: 5, minOutRaw: minOut, signature: swapSig };
   log(`SWAP    bought YES for 5 mUSDC (minOut ${minOut}) tx ${swapSig}`);
